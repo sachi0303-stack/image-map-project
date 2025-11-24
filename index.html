@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>室内危険MAP対策ビューアー (レスポンシブ対応 - サイズ再調整済み)</title>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/imageMapResizer/1.0.10/js/imageMapResizer.min.js"></script>
+
+    <style>
+        /* 2. 基本スタイルとレイアウト */
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            display: flex;
+            justify-content: center;
+        }
+
+        /* 3. 重ね合わせの基準となる親要素 (レスポンシブ対応のため必須) */
+        .image-stack {
+            position: relative; 
+            display: inline-block; 
+            max-width: 900px; /* 画像の最大幅を設定（必要に応じて変更） */
+            width: 100%; 
+        }
+        
+        /* 4. 危険マップ画像の設定 */
+        #dangerMap {
+            display: block; 
+            width: 100%; 
+            height: auto;
+            border: 2px solid #ff4500;
+        }
+
+        /* 5. マウスオーバーで表示する対策イラストの設定 */
+        #measureImageOverlay {
+            position: absolute; 
+            /* ★★ ここを修正：25%に変更し、より小さく表示 ★★ */
+            width: 25%;       
+            height: auto;
+            border: 3px solid #1e90ff; 
+            z-index: 10;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="map-wrapper">
+        <h2>室内危険MAP：マウスを合わせると対策が表示されます</h2>
+        
+        <div class="image-stack"> 
+            
+            <img id="dangerMap" src="原因.jpg" alt="室内危険マップ" usemap="#dangerAreas">
+            
+            <img id="measureImageOverlay" src="" alt="対策イラスト" style="display: none;">
+            
+            <map name="dangerAreas">
+                <area shape="rect" coords="20,100,200,200" alt="マットレス" href="javascript:void(0)"
+                      onmouseover="showMeasure('after_04.jpg', 20, 25)" 
+                      onmouseout="resetDisplay()">
+
+                <area shape="rect" coords="20,270,200,380" alt="柔らかいもの" href="javascript:void(0)"
+                      onmouseover="showMeasure('after_03.jpg', 40, 25)"
+                      onmouseout="resetDisplay()">
+                
+                <area shape="rect" coords="20,440,200,550" alt="ベビーバス" href="javascript:void(0)"
+                      onmouseover="showMeasure('after_05.jpg', 60, 25)"
+                      onmouseout="resetDisplay()">
+
+                <area shape="rect" coords="760,280,940,380" alt="ベッドガード" href="javascript:void(0)"
+                      onmouseover="showMeasure('after_01.jpg', 40, 50)" 
+                      onmouseout="resetDisplay()">
+                      
+                <area shape="rect" coords="760,450,940,550" alt="転落" href="javascript:void(0)"
+                      onmouseover="showMeasure('after_02.jpg', 60, 50)" 
+                      onmouseout="resetDisplay()">
+            </map>
+        </div>
+    </div>
+</div>
+
+<script>
+    const measureImageOverlay = document.getElementById('measureImageOverlay');
+    
+    /**
+     * 対策イラストを危険マップの上に表示する (パーセント指定)
+     * @param {string} fileName - 対策画像ファイル名
+     * @param {number} topPercent - 危険マップの左上からのy座標 (%)
+     * @param {number} leftPercent - 危険マップの左上からのx座標 (%)
+     */
+    function showMeasure(fileName, topPercent, leftPercent) {
+        measureImageOverlay.src = fileName;
+        measureImageOverlay.style.top = topPercent + '%';
+        measureImageOverlay.style.left = leftPercent + '%';
+        
+        measureImageOverlay.style.display = 'block';
+    }
+
+    function resetDisplay() {
+        measureImageOverlay.style.display = 'none';
+    }
+
+    // 6. ライブラリの実行コード
+    $(document).ready(function() {
+        $('img[usemap]').rwdImageMaps();
+        $('map').imageMapResize();
+    });
+</script>
+</body>
+</html>
